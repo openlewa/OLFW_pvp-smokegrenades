@@ -22,6 +22,9 @@ local PTFX = {
     { asset = 'core', name = 'proj_grenade_smoke', scaleMul = 1.15 },
 }
 
+local overlaySuppressed = false
+local localPlayerInSmoke = false
+
 local SMOKE_DURATION_MS = 25000
 local FUSE_AFTER_LAND_MS = 1600   -- wait after settle before releasing smoke
 local LAND_SPEED = 0.35
@@ -234,10 +237,14 @@ CreateThread(function()
             end
         end
 
+        localPlayerInSmoke = inside
+
         if inside then
             wasHidden = true
             blindCopsToPlayer(playerPed, playerCoords)
-            DrawRect(0.5, 0.5, 1.0, 1.0, 185, 185, 185, INSIDE_OVERLAY_ALPHA)
+            if not overlaySuppressed then
+                DrawRect(0.5, 0.5, 1.0, 1.0, 185, 185, 185, INSIDE_OVERLAY_ALPHA)
+            end
             Wait(0)
         else
             if wasHidden then
@@ -488,4 +495,12 @@ CreateThread(function()
         end
         Wait(200)
     end
+end)
+
+exports('IsLocalPlayerInSmoke', function()
+    return localPlayerInSmoke
+end)
+
+exports('SetOverlaySuppressed', function(state)
+    overlaySuppressed = state and true or false
 end)
